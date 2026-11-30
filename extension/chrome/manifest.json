@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Bookmark Dashboard",
+  "version": "0.1.0",
+  "description": "Страница быстрого доступа: закладки по категориям и личная статистика.",
+  "permissions": [
+    "bookmarks",
+    "storage",
+    "alarms",
+    "favicon",
+    "identity"
+  ],
+  "optional_permissions": [
+    "history",
+    "notifications",
+    "tabs",
+    "browsingData"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "chrome_url_overrides": {
+    "newtab": "newtab/index.html"
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "minimum_chrome_version": "110",
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtek93wQLxC8IeTGRB/GOTATJ5KNoduAHscs+cDRA8cR5BRUTW69C13nBco0DTQZ+DMhkidPx053G6nEWDivoI1QBw5sGJjJqxm4JoJcv9t2YBq64+zcru2zV7i9BoV+yP74NmnWeXHFn1r9kNZhZ0/d1j0CHO9IM+US+WjTj76Sl/oRQxQeyBXjAsLC4tZE4nO3iJnlWH3u0W9Am3RzrfyKA0srQsi0uUdgxKue3JIcNeSYcbw8s6EU5qs2Zy/RBufxG0RjDR26Dsfm8NNC5VyVn2/s0PEryH7dud/j4Y1K0qgGLenf+9swjNxSwkEZzC2HCm/3hkVaJ3N1fRlci+QIDAQAB"
+}

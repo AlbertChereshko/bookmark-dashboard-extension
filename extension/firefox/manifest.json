@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Bookmark Dashboard",
+  "version": "0.1.0",
+  "description": "Страница быстрого доступа: закладки по категориям и личная статистика.",
+  "permissions": [
+    "bookmarks",
+    "storage",
+    "alarms",
+    "identity"
+  ],
+  "optional_permissions": [
+    "history",
+    "notifications",
+    "tabs",
+    "browsingData"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "chrome_url_overrides": {
+    "newtab": "newtab/index.html"
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ],
+    "type": "module"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "bookmark-dashboard@local",
+      "strict_min_version": "128.0"
+    }
+  }
+}

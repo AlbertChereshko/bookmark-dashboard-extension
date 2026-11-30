@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Закладки</title>
+  <link rel="icon" href="../icons/icon-32.png">
+  <link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="side" aria-label="Разделы">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Закладки</span></div>
+      <nav id="nav" class="nav"></nav>
+      <nav class="nav nav-bottom" aria-label="Другие разделы">
+        <button type="button" id="nav-analytics" class="nav-item">Аналитика</button>
+        <button type="button" id="nav-cleanup" class="nav-item">Уборка</button>
+        <button type="button" id="nav-maint" class="nav-item">Обслуживание</button>
+        <button type="button" id="nav-settings" class="nav-item">Настройки</button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="top">
+        <label class="search">
+          <span class="visually-hidden">Поиск по закладкам и категориям</span>
+          <input id="q" type="search" placeholder="Поиск по закладкам и категориям" autocomplete="off">
+          <kbd>Ctrl K</kbd>
+        </label>
+        <div id="view-switch" class="view-switch" role="group" aria-label="Вид закладок"></div>
+        <button id="layout-open" class="btn" type="button">Разложить в браузере</button>
+        <div class="bell-wrap">
+          <button id="bell" class="icon-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="sug-panel" title="Предложения из истории">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 3C8 3 6 6 6 10v4l-2 3h16l-2-3v-4c0-4-2-7-6-7zM10 19a2 2 0 0 0 4 0z"/></svg>
+            <span id="bell-count" class="bell-count" hidden></span>
+          </button>
+          <section id="sug-panel" class="sug-panel" role="dialog" aria-labelledby="sug-title" hidden></section>
+        </div>
+        <button id="theme" class="icon-btn" type="button" title="Тема: как в системе"></button>
+      </header>
+      <div id="banner"></div>
+      <div id="view"></div>
+      <div id="live" class="visually-hidden" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <dialog id="confirm" class="dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <div id="confirm-rows" class="mt-sum"></div>
+    <label id="confirm-opt" class="check" hidden><input type="checkbox" id="confirm-opt-input" checked><span id="confirm-opt-text"></span></label>
+    <p id="confirm-warn" class="mt-warnline"></p>
+    <div class="actions"><span class="spacer"></span><button type="button" id="confirm-no" class="btn">Отмена</button><button type="button" id="confirm-yes" class="btn btn-danger"></button></div>
+  </dialog>
+
+  <dialog id="edit" class="dialog" aria-labelledby="edit-title">
+    <form method="dialog" id="edit-form">
+      <h2 id="edit-title"></h2>
+      <label class="field">Название
+        <input id="edit-name" type="text" maxlength="40" required autocomplete="off">
+      </label>
+      <fieldset class="field" id="edit-colors"><legend>Цвет</legend></fieldset>
+      <section id="edit-rules" class="rules" aria-labelledby="rules-title" hidden>
+        <h3 id="rules-title">Правила авто-разбора</h3>
+        <p class="muted">Закладки из «Входящих», подходящие под правило, предлагаются в эту категорию. Применять или нет, решаете вы.</p>
+        <ul id="rules-list" class="rules-list"></ul>
+        <div class="rule-add">
+          <select id="rule-type" aria-label="Тип правила"><option value="domain">Домен</option><option value="keyword">Слово</option></select>
+          <input id="rule-value" type="text" maxlength="60" placeholder="например, stackoverflow.com" autocomplete="off" aria-label="Значение правила">
+          <button type="button" id="rule-add" class="btn">Добавить</button>
+        </div>
+        <p class="error" id="rule-error" role="alert" hidden></p>
+      </section>
+      <p class="error" id="edit-error" role="alert" hidden></p>
+      <div id="edit-delete-box" class="danger-box" hidden>
+        <p>Категория исчезнет, её закладки вернутся во «Входящие». Сами закладки в браузере не удаляются.</p>
+        <button type="button" id="edit-delete-confirm" class="btn btn-danger">Удалить категорию</button>
+      </div>
+      <div class="actions">
+        <button type="button" id="edit-delete" class="btn btn-quiet-danger">Удалить…</button>
+        <span class="spacer"></span>
+        <button type="button" id="edit-left" class="btn" title="Сдвинуть выше в списке">←</button>
+        <button type="button" id="edit-right" class="btn" title="Сдвинуть ниже в списке">→</button>
+        <button type="button" id="edit-cancel" class="btn">Отмена</button>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="bm-edit" class="dialog" aria-labelledby="bm-edit-title">
+    <form id="bm-edit-form" novalidate>
+      <h2 id="bm-edit-title">Изменить закладку</h2>
+      <label class="field">Подпись (2–3 слова)
+        <input id="bm-edit-label" type="text" maxlength="40" autocomplete="off" aria-describedby="bm-edit-label-hint">
+        <span id="bm-edit-label-hint" class="hint">Станет названием закладки и в самом браузере. Пусто — останется полное название.</span>
+      </label>
+      <label class="field">Полное название
+        <input id="bm-edit-name" type="text" maxlength="200" autocomplete="off">
+      </label>
+      <label class="field">Описание (2–3 предложения)
+        <textarea id="bm-edit-note" rows="3" maxlength="400"></textarea>
+      </label>
+      <label class="field">Адрес
+        <input id="bm-edit-url" type="text" maxlength="2000" autocomplete="off" spellcheck="false">
+      </label>
+      <p id="bm-edit-error" class="mt-warnline" role="alert" hidden></p>
+      <p class="muted">Изменения записываются в сам браузер и сразу видны на панели закладок. Полное название хранится в расширении и показывается в списке и таблице. Перед правкой сохраняется копия закладок. Адрес без http:// получит https://.</p>
+      <div class="actions"><span class="spacer"></span><button type="button" id="bm-edit-cancel" class="btn">Отмена</button><button type="submit" id="bm-edit-save" class="btn btn-primary">Сохранить</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="move" class="dialog" aria-labelledby="move-title">
+    <h2 id="move-title">Переместить в категорию</h2>
+    <p class="muted" id="move-what"></p>
+    <div id="move-list" class="move-list"></div>
+    <label id="move-remember-box" class="check" hidden><input type="checkbox" id="move-remember"><span id="move-remember-text"></span></label>
+    <div class="actions"><span class="spacer"></span><button type="button" id="move-cancel" class="btn">Отмена</button></div>
+  </dialog>
+
+  <dialog id="starter" class="dialog dialog-wide" aria-labelledby="starter-title">
+    <h2 id="starter-title">Подобрать категории по вашим закладкам</h2>
+    <p class="muted" id="starter-sub"></p>
+    <div id="starter-list" class="review-list"></div>
+    <div class="actions">
+      <span id="starter-count" class="muted" role="status"></span>
+      <span class="spacer"></span>
+      <button type="button" id="starter-cancel" class="btn">Отмена</button>
+      <button type="button" id="starter-apply" class="btn btn-primary"></button>
+    </div>
+  </dialog>
+
+  <dialog id="review" class="dialog dialog-wide" aria-labelledby="review-title">
+    <h2 id="review-title">Разобрать «Входящие»</h2>
+    <p class="muted" id="review-sub"></p>
+    <div id="review-list" class="review-list"></div>
+    <div class="actions">
+      <span id="review-count" class="muted" role="status"></span>
+      <span class="spacer"></span>
+      <button type="button" id="review-cancel" class="btn">Отмена</button>
+      <button type="button" id="review-apply" class="btn btn-primary"></button>
+    </div>
+  </dialog>
+
+  <dialog id="sug" class="dialog dialog-wide" aria-labelledby="sug-set-title">
+    <h2 id="sug-set-title">Предложения из истории</h2>
+    <div id="sug-set-body"></div>
+    <div class="actions"><span class="spacer"></span><button type="button" id="sug-set-close" class="btn btn-primary">Готово</button></div>
+  </dialog>
+
+  <script type="module" src="newtab.js"></script>
+</body>
+</html>
