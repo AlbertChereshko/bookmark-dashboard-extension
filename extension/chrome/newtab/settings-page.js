@@ -8,7 +8,7 @@ import { buildHtmlExport } from '../lib/transfer-run.js';
 import {
   createBackup, currentBackup, deleteVersion, loadBackupSettings, loadVersions, previewRestore, restoreBackup, saveBackupSettings, scheduleBackup,
 } from '../lib/backup-run.js';
-import { hasSiteAccess, revokeSiteAccess } from '../lib/siteinfo-run.js';
+import { hasSiteAccess, requestSiteAccess, revokeSiteAccess } from '../lib/siteinfo-run.js';
 import { loadLayoutAuto, saveLayoutAuto } from '../lib/layout-run.js';
 import { describeAuthError, googleAuth } from '../lib/google-auth.js';
 import { describeSyncError } from '../lib/drive.js';
@@ -128,6 +128,11 @@ export function createSettingsPage(deps) {
       try { await navigator.clipboard.writeText(st.sync.redirectUrl); say('Адрес скопирован.', true); } catch { say('Скопировать не удалось: выделите адрес в поле и нажмите Ctrl+C.'); }
     },
     async setLayoutAuto(on) { st.layoutAuto = on; await saveLayoutAuto(on); deps.render(); },
+    async grantAccess() {
+      st.siteAccess = await requestSiteAccess();
+      if (st.siteAccess) document.dispatchEvent(new Event('bd-site-access'));
+      say(st.siteAccess ? 'Доступ к сайтам выдан.' : 'Доступ не выдан.', st.siteAccess);
+    },
     async revokeAccess() {
       const a = await deps.askConfirm({ title: 'Отозвать доступ к сайтам?', warn: 'Подбор названий и описаний перестанет работать, пока вы снова не разрешите доступ. Закладки, подписи и описания останутся как есть.', ok: 'Отозвать' });
       if (!a.ok) return;

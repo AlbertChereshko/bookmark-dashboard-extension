@@ -1,6 +1,8 @@
 import { api } from '../lib/compat.js';
 import { el } from './dom.js';
-import { fav, plural } from './common.js';
+import { applyFavicon, fav, plural, setFaviconCache } from './common.js';
+import { isFirefox } from '../lib/compat.js';
+import { fillFavicons, loadFaviconCache } from '../lib/favicons-run.js';
 import { createInboxDialogs } from './inbox-dialogs.js';
 import { createSuggestPanel } from './suggest-panel.js';
 import { renderAnalytics } from './analytics-view.js';
@@ -14,7 +16,7 @@ import { readBookmarks } from '../lib/bookmarks.js';
 import { planEdit, saveBookmarkEdit } from '../lib/bookmark-edit.js';
 import { fullTitleOf, labelOf, loadLabels, reconcileLabels, saveLabels } from '../lib/labels.js';
 import { autoLabel, noteOf, prettyUrl, reconcileNotes, MAX_NOTE } from '../lib/siteinfo.js';
-import { loadNotes, saveNotes } from '../lib/siteinfo-run.js';
+import { hasSiteAccess, loadNotes, saveNotes } from '../lib/siteinfo-run.js';
 import { createSiteInfoDialog } from './siteinfo-dialog.js';
 import { createLayoutDialog } from './layout-dialog.js';
 import { createDeleteFlow } from './delete-flow.js';
@@ -76,11 +78,21 @@ async function refreshLabels() {
   state.notes = n.notes;
 }
 
+// Firefox: значки сайтов догружаются в фоне, один раз за открытие страницы (и после выдачи доступа в настройках)
+let iconsRunning = false;
+async function fillIcons() {
+  if (!isFirefox || iconsRunning || !(await hasSiteAccess())) return;
+  iconsRunning = true;
+  try { await fillFavicons(state.bookmarks, await loadFaviconCache(), applyFavicon); } catch { /* значки не критичны */ } finally { iconsRunning = false; }
+}
+document.addEventListener('bd-site-access', fillIcons);
+
 async function load() {
   view.replaceChildren(...Array.from({ length: 4 }, () => el('div', { class: 'skeleton' })).map((s) => s));
   view.className = 'grid';
   try {
     const [bookmarks, config, sug] = await Promise.all([readBookmarks(), loadConfig(), loadSuggestState()]);
+    if (isFirefox) setFaviconCache(await loadFaviconCache().catch(() => ({})));
     state.bookmarks = bookmarks;
     await refreshLabels();
     // назначения по адресу (из другого браузера) → закладкам без категории; проекция по адресу обновляется
@@ -90,6 +102,7 @@ async function load() {
     state.sug = sug;
     applyTheme();
     render();
+    fillIcons();
   } catch (err) {
     showError(err);
   }

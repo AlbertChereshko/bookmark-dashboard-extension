@@ -4,6 +4,7 @@ import { sureButton } from './cleanup-view.js';
 import { EVERY_LABEL } from '../lib/maintenance.js';
 import { MAX_BACKUPS } from '../lib/backup.js';
 import { syncCard } from './sync-card.js';
+import { isFirefox } from '../lib/compat.js';
 
 const REASON = { auto: 'автоматически', manual: 'вручную', 'before-restore': 'перед восстановлением', 'before-edit': 'перед правкой закладки', 'before-import': 'перед импортом', 'before-sync': 'перед синхронизацией' };
 const kb = (n) => `${Math.max(1, Math.round(n / 1024))} КБ`;
@@ -53,11 +54,11 @@ function categoriesCard({ actions }) {
 function accessCard({ st, actions }) {
   return el('section', { class: 'card', 'aria-labelledby': 'st-ac-h' },
     el('h2', { id: 'st-ac-h' }, 'Доступ к сайтам'),
-    el('p', { class: 'muted' }, 'Нужен только для «Подобрать названия и описания». Его можно отозвать в любой момент.'),
+    el('p', { class: 'muted' }, (isFirefox ? 'Нужен для «Подобрать названия и описания» и для значков сайтов (в Firefox их берём с самих сайтов). Его можно отозвать в любой момент.' : 'Нужен только для «Подобрать названия и описания». Его можно отозвать в любой момент.')),
     el('div', { class: 'an-head st-row' },
       el('div', {}, el('b', {}, st.siteAccess ? 'Доступ к сайтам выдан' : 'Доступ к сайтам не выдан'),
-        el('p', { class: 'muted' }, st.siteAccess ? 'Расширение может читать начало страниц закладок для подбора названий и описаний. Ничего не отправляется наружу.' : 'Страницы закладок не читаются. Доступ запрашивается при первом подборе названий.')),
-      st.siteAccess ? el('button', { type: 'button', class: 'btn btn-danger-soft', onclick: actions.revokeAccess }, 'Отозвать доступ…') : el('span', { class: 'muted' }, 'Не выдан')));
+        el('p', { class: 'muted' }, st.siteAccess ? (isFirefox ? 'Расширение читает начало страниц закладок для подбора названий и загружает значки сайтов (в кэш на этом компьютере). Ничего не отправляется никому, кроме самих сайтов.' : 'Расширение может читать начало страниц закладок для подбора названий и описаний. Ничего не отправляется наружу.') : (isFirefox ? 'Пока значки сайтов не загружаются: вместо них буквы. Страницы закладок не читаются.' : 'Страницы закладок не читаются. Доступ запрашивается при первом подборе названий.'))),
+      st.siteAccess ? el('button', { type: 'button', class: 'btn btn-danger-soft', onclick: actions.revokeAccess }, 'Отозвать доступ…') : el('button', { type: 'button', class: 'btn', onclick: actions.grantAccess }, isFirefox ? 'Включить значки сайтов' : 'Выдать доступ')));
 }
 
 function layoutCard({ st, actions }) {
